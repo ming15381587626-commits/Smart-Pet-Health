@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>智能宠物健康档案与在线问诊</h1>
+        <p class="lead">使用已有账号登录。主人、客服和管理员会进入各自的首页。</p>
+        <p class="error" th:if="${param.error != null and param.error[0] == 'disabled'}">账号已停用</p>
+        <p class="error" th:if="${param.error != null and param.error[0] == 'bad'}">账号或密码不正确</p>
+        <p class="ok" th:if="${param.logout != null}">已退出登录</p>
+        <form th:action="@{/login}" method="post">
+            <label>登录名
+                <input name="username" autocomplete="username" required>
+            </label>
+            <label>密码
+                <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <button type="submit">登录</button>
+        </form>
+        <p class="hint"><a th:href="@{/register}">注册主人或客服账号</a>（由账号模块提供）</p>
+    </section>
+</main>
+</body>
+</html>

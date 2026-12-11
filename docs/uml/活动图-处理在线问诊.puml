@@ -1,0 +1,35 @@
+@startuml 活动图-处理在线问诊
+title 处理在线问诊
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+|宠物主人|
+start
+:选择一只宠物并填写症状;
+:提交问诊工单\n（状态：待受理）;
+if (待受理期间是否撤回?) then (撤回)
+  :撤回工单;
+  stop
+else (不撤回)
+endif
+
+|问诊客服|
+:打开工单并查阅档案与健康记录;
+:填写回复\n（状态变为处理中）;
+
+|宠物主人|
+while (是否补充说明?) is (补充)
+  :填写补充说明;
+  |问诊客服|
+  :再次回复\n（状态保持处理中）;
+  |宠物主人|
+endwhile (不再补充)
+
+|问诊客服|
+:结束工单\n（状态变为已结束）;
+
+|宠物主人|
+:回看已结束工单（只读）;
+stop
+
+@enduml

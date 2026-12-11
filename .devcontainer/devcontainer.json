@@ -1,0 +1,15 @@
+{
+  "name": "Smart Pet Health",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/Smart-Pet-Health",
+  "forwardPorts": [8080, 3306],
+  "postCreateCommand": "mvn -q -DskipTests dependency:resolve",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  }
+}

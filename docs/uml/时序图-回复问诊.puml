@@ -1,0 +1,43 @@
+@startuml 时序图-回复问诊
+title 时序图：回复问诊
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+actor "问诊客服" as Staff
+participant "问诊工单界面" as UI
+participant "问诊控制" as TicketCtrl
+participant "档案控制" as PetCtrl
+participant "问诊工单" as Ticket
+participant "宠物档案" as Pet
+participant "健康记录" as Record
+participant "工单消息" as Message
+
+Staff -> UI : 打开待受理或处理中的工单
+UI -> TicketCtrl : 准备回复(工单编号)
+TicketCtrl -> Ticket : 读取工单
+
+alt 工单已结束
+  TicketCtrl --> UI : 拒绝回复
+  UI --> Staff : 只显示工单内容
+else 工单未结束
+  TicketCtrl -> PetCtrl : 按宠物查阅档案(宠物编号)
+  PetCtrl -> Pet : 读取基本资料
+  Pet --> PetCtrl : 返回档案
+  PetCtrl -> Record : 按日期列出健康记录
+  Record --> PetCtrl : 返回记录，可以为空
+  PetCtrl --> TicketCtrl : 返回档案和健康记录
+  TicketCtrl --> UI : 展示关联档案
+  UI --> Staff : 显示档案和健康记录
+  Staff -> UI : 填写回复并提交
+  UI -> TicketCtrl : 回复(工单编号, 内容)
+  alt 回复内容为空
+    TicketCtrl --> UI : 拒绝保存，状态不变
+  else 内容非空
+    TicketCtrl -> Message : 新增一条回复
+    TicketCtrl -> Ticket : 待受理则改为处理中
+    TicketCtrl --> UI : 回复已保存
+    UI --> Staff : 显示更新后的工单
+  end
+end
+
+@enduml
