@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>问诊工单</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/tickets.css}">
+</head>
+<body>
+<main class="page ticket-page">
+    <section class="card">
+        <div class="bar">
+            <h1 th:text="${owner ? '我的问诊工单' : '问诊工单'}">问诊工单</h1>
+            <a th:if="${owner}" th:href="@{/home/owner}">返回首页</a>
+            <a th:unless="${owner}" th:href="@{/home/staff}">返回首页</a>
+        </div>
+
+        <section th:if="${owner}">
+            <h2>发起问诊</h2>
+            <p th:if="${pets.isEmpty()}" class="note">名下已有宠物档案时可以发起问诊。</p>
+            <form th:unless="${pets.isEmpty()}" th:action="@{/tickets}" method="post">
+                <label for="petId">宠物</label>
+                <select id="petId" name="petId" required>
+                    <option value="">请选择宠物</option>
+                    <option th:each="pet : ${pets}" th:value="${pet.id}" th:text="${pet.name}"></option>
+                </select>
+                <label for="symptom">症状说明（最多 500 字）</label>
+                <textarea id="symptom" name="symptom" rows="4" required></textarea>
+                <button type="submit">提交问诊</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>工单列表</h2>
+            <p th:if="${tickets.isEmpty()}" class="note">暂无问诊工单。</p>
+            <ul th:unless="${tickets.isEmpty()}" class="ticket-list">
+                <li th:each="ticket : ${tickets}">
+                    <div class="bar">
+                        <a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="|工单 #${ticket.id}|"></a>
+                        <span class="ticket-status" th:text="${ticket.status.label()}"></span>
+                    </div>
+                    <p class="note" th:text="|宠物编号 ${ticket.petId}|"></p>
+                    <p class="ticket-text" th:text="${ticket.symptom}"></p>
+                </li>
+            </ul>
+        </section>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>工单详情</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/tickets.css}">
+</head>
+<body>
+<main class="page ticket-page" th:with="ticket=${detail.ticket}, status=${detail.ticket.status.name()}">
+    <section class="card">
+        <div class="bar">
+            <h1 th:text="|工单 #${ticket.id}|">工单详情</h1>
+            <a th:href="@{/tickets}">返回工单列表</a>
+        </div>
+        <p>
+            <span class="ticket-status" th:text="${ticket.status.label()}"></span>
+            <span th:if="${ticket.petId != null}" th:text="|宠物编号 ${ticket.petId}|"></span>
+            <span th:if="${detail.petName != null}" th:text="${detail.petName}"></span>
+        </p>
+        <h2>症状说明</h2>
+        <p class="ticket-text" th:text="${ticket.symptom}"></p>
+
+        <section th:if="${!owner and status != 'CLOSED'}">
+            <h2>关联健康档案</h2>
+            <p th:if="${detail.archive == null}" class="error">关联档案暂时无法查阅，当前工单不能回复。</p>
+            <div th:if="${detail.archive != null}" th:with="archive=${detail.archive}">
+                <dl class="ticket-archive">
+                    <dt>名称</dt><dd th:text="${archive.name}"></dd>
+                    <dt>物种</dt><dd th:text="${archive.species ?: '未填写'}"></dd>
+                    <dt>品种</dt><dd th:text="${archive.breed ?: '未填写'}"></dd>
+                    <dt>性别</dt><dd th:text="${archive.sex ?: '未填写'}"></dd>
+                    <dt>出生日期</dt><dd th:text="${archive.birthday ?: '未填写'}"></dd>
+                    <dt>备注</dt><dd class="ticket-text" th:text="${archive.note ?: '未填写'}"></dd>
+                </dl>
+                <h3>健康记录</h3>
+                <p th:if="${archive.records.isEmpty()}" class="note">暂无健康记录。</p>
+                <ul th:unless="${archive.records.isEmpty()}" class="ticket-list">
+                    <li th:each="record : ${archive.records}">
+                        <strong th:text="${record.type}"></strong>
+                        <time th:text="${record.occurredOn}"></time>
+                        <p class="ticket-text" th:text="${record.content}"></p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>工单留言</h2>
+            <p th:if="${detail.messages.isEmpty()}" class="note">暂无留言。</p>
+            <ol th:unless="${detail.messages.isEmpty()}" class="ticket-list">
+                <li th:each="message : ${detail.messages}">
+                    <strong th:text="${message.kind.name() == 'REPLY' ? '客服回复' : '主人补充'}"></strong>
+                    <time th:datetime="${message.createdAt}"
+                          th:text="${#temporals.format(message.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></time>
+                    <p class="ticket-text" th:text="${message.content}"></p>
+                </li>
+            </ol>
+        </section>
+
+        <p th:if="${status == 'CLOSED'}" class="note">工单已结束，可以回看症状和留言。</p>
+        <form th:if="${owner and status == 'PENDING'}" th:action="@{/tickets/{id}/withdraw(id=${ticket.id})}"
+              method="post" onsubmit="return window.confirm('确认撤回这条问诊工单？')">
+            <button type="submit">撤回工单</button>
+        </form>
+        <form th:if="${owner and status == 'IN_PROGRESS'}" th:action="@{/tickets/{id}/supplement(id=${ticket.id})}"
+              method="post">
+            <label for="supplement">补充说明（最多 500 字）</label>
+            <textarea id="supplement" name="content" rows="4" required></textarea>
+            <button type="submit">提交补充说明</button>
+        </form>
+        <form th:if="${!owner and status != 'CLOSED' and detail.archive != null}"
+              th:action="@{/tickets/{id}/reply(id=${ticket.id})}" method="post">
+            <label for="reply">回复（最多 500 字）</label>
+            <textarea id="reply" name="content" rows="4" required></textarea>
+            <button type="submit">提交回复</button>
+        </form>
+        <form th:if="${!owner and status == 'IN_PROGRESS'}" th:action="@{/tickets/{id}/close(id=${ticket.id})}"
+              method="post" onsubmit="return window.confirm('确认结束工单？结束后双方只能查看。')">
+            <button type="submit">结束工单</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

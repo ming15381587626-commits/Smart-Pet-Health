@@ -1,0 +1,75 @@
+.ticket-page {
+    max-width: 48rem;
+}
+
+.ticket-page h2 {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.ticket-page h3 {
+    font-size: 1rem;
+}
+
+.ticket-page textarea,
+.ticket-page select {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #d6d3d1;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.ticket-page textarea {
+    resize: vertical;
+}
+
+.ticket-page a {
+    color: #0f615b;
+}
+
+.ticket-page form + form {
+    margin-top: 1rem;
+}
+
+.ticket-list {
+    padding: 0;
+    list-style: none;
+}
+
+.ticket-list li {
+    padding: 0.8rem 0;
+    border-top: 1px solid #e7e0d6;
+}
+
+.ticket-list p {
+    margin: 0.4rem 0 0;
+}
+
+.ticket-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ticket-status {
+    margin-right: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.4rem;
+    background: #e5f4f0;
+    color: #134e4a;
+}
+
+.ticket-archive {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35rem 0.8rem;
+}
+
+.ticket-archive dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

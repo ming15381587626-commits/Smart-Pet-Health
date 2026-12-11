@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>问诊操作未完成</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>操作未完成</h1>
+        <p class="error" th:text="${message}"></p>
+        <a th:href="@{/tickets}">返回工单列表</a>
+    </section>
+</main>
+</body>
+</html>
