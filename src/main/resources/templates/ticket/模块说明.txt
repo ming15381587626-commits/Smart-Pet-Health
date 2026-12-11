@@ -1,0 +1,2 @@
+问诊模块的 Thymeleaf 页面放在本目录。
+控制器放在 com.smartpet.web.ticket，路径使用 /tickets。
