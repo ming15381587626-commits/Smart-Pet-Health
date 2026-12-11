@@ -1,0 +1,47 @@
+@startuml 架构图
+title 系统架构图
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam componentStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 18
+
+actor "使用者" as User
+node "浏览器" as Browser
+
+rectangle "智能宠物健康档案与在线问诊平台" {
+  package "表示层（边界）" {
+    [注册登录界面] as LoginUI
+    [宠物档案界面] as PetUI
+    [问诊工单界面] as TicketUI
+    [账号管理界面] as AccountUI
+  }
+  package "业务层（控制）" {
+    [账号控制] as AccountCtrl
+    [档案控制] as PetCtrl
+    [问诊控制] as TicketCtrl
+  }
+  package "数据访问层" {
+    [数据访问] as Dao
+  }
+  database "数据库" as DB
+}
+
+User --> Browser
+Browser --> LoginUI
+Browser --> PetUI
+Browser --> TicketUI
+Browser --> AccountUI
+
+LoginUI --> AccountCtrl
+AccountUI --> AccountCtrl
+PetUI --> PetCtrl
+TicketUI --> TicketCtrl
+TicketCtrl --> PetCtrl : 回复前查阅档案
+
+AccountCtrl --> Dao
+PetCtrl --> Dao
+TicketCtrl --> Dao
+Dao --> DB
+
+@enduml

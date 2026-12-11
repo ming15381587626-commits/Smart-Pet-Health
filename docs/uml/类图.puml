@@ -1,0 +1,127 @@
+@startuml 类图
+title 类图
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam classAttributeIconSize 0
+skinparam wrapWidth 180
+skinparam nodesep 12
+skinparam ranksep 16
+hide circle
+
+package "边界" {
+  class "注册登录界面" as LoginUI <<边界>> {
+    +提交注册(登录名, 密码, 姓名, 角色)
+    +提交登录(登录名, 密码)
+  }
+  class "宠物档案界面" as PetUI <<边界>> {
+    +提交新档案(名称, 物种, 品种, 性别, 出生日期, 备注)
+    +选择宠物(档案编号)
+    +提交健康记录(档案编号, 类型, 发生日期, 内容)
+  }
+  class "问诊工单界面" as TicketUI <<边界>> {
+    +提交问诊(档案编号, 症状说明)
+    +打开工单(工单编号)
+    +撤回工单(工单编号)
+    +提交补充说明(工单编号, 内容)
+    +提交回复(工单编号, 内容)
+    +确认结束(工单编号)
+    +展示关联档案(档案, 健康记录)
+  }
+  class "账号管理界面" as AccountUI <<边界>> {
+    +查看账号列表()
+    +切换启用状态(账号编号, 是否启用)
+    +提交新管理员(登录名, 密码, 姓名)
+  }
+}
+
+package "控制" {
+  class "账号控制" as AccountCtrl <<控制>> {
+    +注册(登录名, 密码, 姓名, 角色)
+    +登录(登录名, 密码)
+    +查看账号()
+    +启用或停用(账号编号, 是否启用)
+    +建立管理员(登录名, 密码, 姓名)
+  }
+  class "档案控制" as PetCtrl <<控制>> {
+    +新建档案(主人编号, 名称, 物种, 品种, 性别, 出生日期, 备注)
+    +查看我的档案(主人编号)
+    +登记健康记录(主人编号, 档案编号, 类型, 发生日期, 内容)
+    +按宠物查阅档案(档案编号)
+  }
+  class "问诊控制" as TicketCtrl <<控制>> {
+    +发起问诊(主人编号, 档案编号, 症状说明)
+    +查看工单(查看者编号, 角色)
+    +撤回(主人编号, 工单编号)
+    +补充说明(主人编号, 工单编号, 内容)
+    +回复(工单编号, 内容)
+    +结束(工单编号)
+  }
+}
+
+package "实体" {
+  class "账号" as Account <<实体>> {
+    编号
+    登录名
+    密码
+    姓名
+    角色
+    是否启用
+  }
+  class "宠物档案" as Pet <<实体>> {
+    编号
+    主人编号
+    名称
+    物种
+    品种
+    性别
+    出生日期
+    备注
+  }
+  class "健康记录" as Record <<实体>> {
+    编号
+    宠物编号
+    类型
+    发生日期
+    内容
+  }
+  class "问诊工单" as Ticket <<实体>> {
+    编号
+    宠物编号
+    主人编号
+    症状说明
+    状态
+  }
+  class "工单消息" as Message <<实体>> {
+    编号
+    工单编号
+    作者编号
+    种类
+    内容
+    时间
+  }
+}
+
+LoginUI --> AccountCtrl
+AccountUI --> AccountCtrl
+PetUI --> PetCtrl
+TicketUI --> TicketCtrl
+TicketCtrl --> PetCtrl : 查阅关联档案
+
+AccountCtrl --> Account
+PetCtrl --> Pet
+PetCtrl --> Record
+TicketCtrl --> Ticket
+TicketCtrl --> Message
+
+Account "1" --> "0..*" Pet : 拥有
+Pet "1" --> "0..*" Record : 包含
+Pet "1" --> "0..*" Ticket : 关联
+Ticket "1" --> "0..*" Message : 包含
+Account "1" --> "0..*" Message : 编写
+
+Account -[hidden]right- Pet
+Pet -[hidden]right- Ticket
+Ticket -[hidden]right- Message
+Pet -[hidden]down- Record
+
+@enduml

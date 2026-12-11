@@ -1,0 +1,60 @@
+@startuml 系统用例图
+title 系统用例图
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam packageStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 20
+
+actor "宠物主人" as Owner
+
+rectangle "智能宠物健康档案与在线问诊平台" {
+  together {
+    usecase "注册账号" as UC01
+    usecase "登录" as UC02
+    usecase "管理账号" as UC13
+  }
+  together {
+    usecase "新建宠物档案" as UC03
+    usecase "查看宠物档案" as UC04
+    usecase "登记健康记录" as UC05
+  }
+  together {
+    usecase "发起问诊工单" as UC06
+    usecase "查看问诊工单" as UC07
+    usecase "撤回问诊工单" as UC08
+    usecase "补充问诊说明" as UC09
+    usecase "回复问诊工单" as UC10
+    usecase "查阅关联档案" as UC11
+    usecase "结束问诊工单" as UC12
+  }
+}
+
+actor "问诊客服" as Staff
+actor "系统管理员" as Admin
+
+Owner -right- UC01
+Owner -right- UC02
+Owner -right- UC03
+Owner -right- UC04
+Owner -right- UC05
+Owner -right- UC06
+Owner -right- UC07
+Owner -right- UC08
+Owner -right- UC09
+
+Staff -left- UC01
+Staff -left- UC02
+Staff -left- UC07
+Staff -left- UC10
+Staff -left- UC12
+
+Admin -left- UC02
+Admin -left- UC13
+
+UC08 ..> UC07 : <<extend>>\n仅待受理
+UC09 ..> UC07 : <<extend>>\n仅处理中
+UC10 ..> UC11 : <<include>>
+
+@enduml
