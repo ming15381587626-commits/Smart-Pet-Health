@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>客服首页</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <div class="bar">
+            <h1>问诊客服</h1>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">退出登录</button>
+            </form>
+        </div>
+        <p class="note">问诊模块在此增加工单列表、回复和结束。回复前调用档案模块的按宠物查阅档案。</p>
+    </section>
+</main>
+</body>
+</html>
