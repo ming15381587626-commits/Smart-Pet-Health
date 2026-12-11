@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录（演示）</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; margin: 60px; }
+        input, button { padding: 8px; margin: 6px 0; }
+    </style>
+</head>
+<body>
+<h1>宠物档案模块演示</h1>
+<p>演示登录：任意账号密码均可，以「宠物主人」身份进入。正式工程请用团队的登录页。</p>
+<form method="post" action="/login">
+    <div><input name="username" placeholder="账号" value="owner"></div>
+    <div><input name="password" type="password" placeholder="密码"></div>
+    <button type="submit">登录并查看我的宠物档案</button>
+</form>
+</body>
+</html>
