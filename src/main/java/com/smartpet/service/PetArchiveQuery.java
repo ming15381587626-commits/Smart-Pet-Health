@@ -1,5 +1,6 @@
 package com.smartpet.service;
 
+import com.smartpet.repository.PetRepository;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -10,7 +11,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class PetArchiveQuery {
 
+    private final PetRepository petRepository;
+    private final PetArchiveService petArchiveService;
+
+    public PetArchiveQuery(PetRepository petRepository, PetArchiveService petArchiveService) {
+        this.petRepository = petRepository;
+        this.petArchiveService = petArchiveService;
+    }
+
     public Optional<PetArchiveView> findByPetId(Long petId) {
-        throw new ModuleNotReadyException("档案模块");
+        // ↓↓↓ 档案模块填写的方法体：只读查询，全程无 save/delete ↓↓↓
+        if (petId == null) {
+            return Optional.empty();
+        }
+        return petRepository.findById(petId).map(petArchiveService::toView);
+        // ↑↑↑ 方法体结束 ↑↑↑
     }
 }

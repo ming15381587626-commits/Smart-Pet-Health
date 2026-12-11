@@ -1,0 +1,30 @@
+@startuml
+'★图名：系统用例图（宠物档案模块）
+'★风格与《用例文档.md》的系统用例图一致；只画本模块相关部分
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam monochrome false
+
+actor "宠物主人" as Owner
+actor "问诊客服" as Staff
+
+rectangle "智能宠物健康档案与在线问诊平台" {
+  usecase "UC03 新建宠物档案" as UC03
+  usecase "UC04 查看宠物档案" as UC04
+  usecase "UC05 登记健康记录" as UC05
+  usecase "按宠物查阅档案\n（UC11 查阅关联档案）" as Query
+  usecase "UC10 回复问诊工单\n（问诊模块，仅示关系）" as UC10
+}
+
+Owner --> UC03
+Owner --> UC04
+Owner --> UC05
+
+'登记记录以已有档案为前提
+UC05 ..> UC04 : <<前置>>
+
+'客服回复前必须查阅档案
+Staff --> UC10
+UC10 ..> Query : <<包含>>
+@enduml

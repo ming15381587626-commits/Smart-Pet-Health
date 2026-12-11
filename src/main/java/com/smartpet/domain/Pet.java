@@ -42,6 +42,23 @@ public class Pet {
     protected Pet() {
     }
 
+    /** 档案模块新建档案时使用。字段含义与表结构不变。 */
+    public Pet(Long ownerId, String name, Species species, String breed,
+               String sex, LocalDate birthday, String note) {
+        this.ownerId = ownerId;
+        this.name = name;
+        this.species = species;
+        this.breed = breed;
+        this.sex = sex;
+        this.birthday = birthday;
+        this.note = note;
+    }
+
+    /** 档案归属判断：主人编号一致才允许查看与登记。 */
+    public boolean belongsTo(Long ownerId) {
+        return this.ownerId != null && this.ownerId.equals(ownerId);
+    }
+
     public Long getId() {
         return id;
     }
