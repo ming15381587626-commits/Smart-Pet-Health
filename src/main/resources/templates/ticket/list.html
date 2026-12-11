@@ -11,9 +11,9 @@
 <main class="page ticket-page">
     <section class="card">
         <div class="bar">
-            <h1 th:text="${owner ? '我的问诊工单' : '问诊工单'}">问诊工单</h1>
-            <a th:if="${owner}" th:href="@{/home/owner}">返回首页</a>
-            <a th:unless="${owner}" th:href="@{/home/staff}">返回首页</a>
+            <h1>问诊工单</h1>
+            <a class="button" th:if="${owner}" th:href="@{/home/owner}">返回首页</a>
+            <a class="button" th:unless="${owner}" th:href="@{/home/staff}">返回首页</a>
         </div>
 
         <section th:if="${owner}">
@@ -37,7 +37,7 @@
             <ul th:unless="${tickets.isEmpty()}" class="ticket-list">
                 <li th:each="ticket : ${tickets}">
                     <div class="bar">
-                        <a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="|工单 #${ticket.id}|"></a>
+                        <a class="button" th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="|工单 #${ticket.id}|"></a>
                         <span class="ticket-status" th:text="${ticket.status.label()}"></span>
                     </div>
                     <p class="note" th:text="|宠物编号 ${ticket.petId}|"></p>

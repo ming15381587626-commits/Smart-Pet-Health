@@ -32,6 +32,10 @@
     color: #0f615b;
 }
 
+.ticket-page a.button {
+    color: #fff;
+}
+
 .ticket-page form + form {
     margin-top: 1rem;
 }

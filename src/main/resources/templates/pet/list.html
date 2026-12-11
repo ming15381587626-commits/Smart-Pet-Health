@@ -10,6 +10,7 @@
         th, td { border: 1px solid #e7e0d6; padding: 0.45rem 0.55rem; text-align: left; }
         th { background: #f6f3ee; }
         a { color: #0f766e; }
+        a.button { margin-top: 0; color: #fff; }
     </style>
 </head>
 <body>
@@ -39,7 +40,7 @@
                 <td th:text="${pet.breed ?: '—'}"></td>
                 <td th:text="${pet.sex ?: '—'}"></td>
                 <td th:text="${pet.birthday != null ? #temporals.format(pet.birthday, 'yyyy-MM-dd') : '—'}"></td>
-                <td><a th:href="@{/pets/{id}(id=${pet.id})}">查看档案与健康记录</a></td>
+                <td><a class="button" th:href="@{/pets/{id}(id=${pet.id})}">查看档案</a></td>
             </tr>
             </tbody>
         </table>
@@ -47,9 +48,9 @@
         <p class="note" th:if="${pets == null or pets.isEmpty()}">
             你还没有宠物档案，点击右上角「新建档案」开始。
         </p>
-        <p class="note" style="margin-top:1rem">
-            <a th:href="@{/home/owner}">返回主人首页</a>
-        </p>
+        <div class="actions">
+            <a class="button" th:href="@{/home/owner}">返回主页</a>
+        </div>
     </section>
 </main>
 </body>
