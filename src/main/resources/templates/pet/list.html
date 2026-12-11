@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的宠物档案</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; }
+        th, td { border: 1px solid #e7e0d6; padding: 0.45rem 0.55rem; text-align: left; }
+        th { background: #f6f3ee; }
+        a { color: #0f766e; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <div class="bar">
+            <div>
+                <h1>我的宠物档案</h1>
+                <p class="lead">每只宠物一份可查询的健康档案</p>
+            </div>
+            <form th:action="@{/pets/new}" method="get">
+                <button type="submit">新建档案</button>
+            </form>
+        </div>
+
+        <p class="ok" th:if="${message}" th:text="${message}"></p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <table th:if="${pets != null and !pets.isEmpty()}">
+            <thead>
+            <tr><th>宠物名称</th><th>物种</th><th>品种</th><th>性别</th><th>出生日期</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="pet : ${pets}">
+                <td th:text="${pet.name}"></td>
+                <td th:text="${pet.species != null ? pet.species.label() : '—'}"></td>
+                <td th:text="${pet.breed ?: '—'}"></td>
+                <td th:text="${pet.sex ?: '—'}"></td>
+                <td th:text="${pet.birthday != null ? #temporals.format(pet.birthday, 'yyyy-MM-dd') : '—'}"></td>
+                <td><a th:href="@{/pets/{id}(id=${pet.id})}">查看档案与健康记录</a></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="note" th:if="${pets == null or pets.isEmpty()}">
+            你还没有宠物档案，点击右上角「新建档案」开始。
+        </p>
+        <p class="note" style="margin-top:1rem">
+            <a th:href="@{/home/owner}">返回主人首页</a>
+        </p>
+    </section>
+</main>
+</body>
+</html>

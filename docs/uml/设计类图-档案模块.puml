@@ -1,0 +1,94 @@
+@startuml
+'★图名：设计类图（宠物档案模块）— 完整属性与操作，与 schema.sql 对齐
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "web.pet（边界）" {
+  class "PetArchiveController" as Ctrl {
+    + list(): String
+    + newForm(): String
+    + create(name, species, breed, gender, birthDate, remark): String
+    + detail(id: Long): String
+    + addRecord(id: Long, type, occurredOn, content): String
+  }
+}
+
+package "service（控制 / 查询）" {
+  class "PetArchiveService" as Service {
+    - petRepository: PetRepository
+    - healthRecordRepository: HealthRecordRepository
+    + createArchive(...): Long
+    + listMyArchives(ownerId: Long): List<Pet>
+    + getMyArchive(ownerId: Long, petId: Long): Optional<PetArchiveView>
+    + addHealthRecord(ownerId, petId, type, occurredOn, content): Long
+    - validateName(name: String): void
+    - validateRecord(type, occurredOn, content): void
+    - assertOwner(pet: Pet, ownerId: Long): void
+  }
+  class "PetArchiveQuery" as Query {
+    - petRepository: PetRepository
+    - healthRecordRepository: HealthRecordRepository
+    + findByPetId(petId: Long): Optional<PetArchiveView>
+  }
+  class "PetArchiveView" as View {
+    + id: Long
+    + ownerId: Long
+    + name: String
+    + species: String
+    + breed: String
+    + gender: String
+    + birthDate: LocalDate
+    + remark: String
+    + records: List<HealthRecordView>
+  }
+  class "HealthRecordView" as RView {
+    + type: String
+    + occurredOn: LocalDate
+    + content: String
+  }
+}
+
+package "domain（实体）" {
+  class "Pet" as Pet {
+    - id: Long
+    - ownerId: Long
+    - name: String
+    - species: String
+    - breed: String
+    - gender: String
+    - birthDate: LocalDate
+    - remark: String
+    + belongsTo(ownerId: Long): boolean
+  }
+  class "HealthRecord" as HR {
+    - id: Long
+    - petId: Long
+    - type: String
+    - occurredOn: LocalDate
+    - content: String
+  }
+}
+
+package "repository（数据访问）" {
+  interface "PetRepository" as PR {
+    + findByOwnerId(ownerId: Long): List<Pet>
+    + findById(id: Long): Optional<Pet>
+    + save(pet: Pet): Pet
+  }
+  interface "HealthRecordRepository" as HRR {
+    + findByPetIdOrderByOccurredOnAsc(petId: Long): List<HealthRecord>
+    + save(record: HealthRecord): HealthRecord
+  }
+}
+
+Ctrl --> Service
+Ctrl ..> View : 展示
+Service --> PR
+Service --> HRR
+Service ..> View : 组装
+Query --> PR
+Query --> HRR
+Query ..> View : 组装
+View "1" *-- "0..*" RView
+Pet "1" *-- "0..*" HR
+@enduml

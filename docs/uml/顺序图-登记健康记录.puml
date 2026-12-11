@@ -1,0 +1,27 @@
+@startuml
+'★图名：时序图（登记健康记录）UC05
+'★对齐团队提供的《时序图-登记健康记录.png》：生命线与消息命名保持一致
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor "宠物主人" as Owner
+participant "宠物档案界面" as UI
+participant "档案控制" as Control
+participant "宠物档案" as Pet
+participant "健康记录" as Record
+
+Owner -> UI : 选择档案，填写类型、日期和内容
+UI -> Control : 登记健康记录(主人编号, 档案编号, 类型, 发生日期, 内容)
+
+alt 未选档案，或 日期、内容为空，或 类型不是四类之一
+  Control --> UI : 拒绝保存
+  UI --> Owner : 提示不能保存
+else 档案属于该主人
+  Control -> Pet : 确认档案属于该主人
+  Pet --> Control : 返回档案
+  Control -> Record : 新增一条记录
+  Record --> Control : 已保存，旧记录仍在
+  Control --> UI : 返回新记录
+  UI --> Owner : 显示记录已在档案中
+end
+@enduml

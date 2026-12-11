@@ -1,0 +1,26 @@
+@startuml
+'★图名：时序图（建立宠物档案）UC03
+'★风格与团队《时序图-登记健康记录.png》一致：宠物主人 / 宠物档案界面 / 档案控制 / 宠物档案
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber "<b>[00]"
+
+actor "宠物主人" as Owner
+participant "宠物档案界面" as UI
+participant "档案控制" as Control
+participant "宠物档案" as Pet
+
+Owner -> UI : 填写名称、物种、品种、性别、出生日期、备注
+UI -> Control : 新建档案(主人编号, 名称, 物种, 品种, 性别, 出生日期, 备注)
+
+alt 名称为空
+  Control --> UI : 拒绝保存
+  UI --> Owner : 提示「宠物名称不能为空」
+else 名称合法
+  Control -> Pet : 保存档案(归入当前主人编号)
+  Pet --> Control : 已保存新档案
+  Control --> UI : 返回新档案
+  UI --> Owner : 显示建档成功，可继续登记第一条记录
+end
+
+@enduml

@@ -33,6 +33,14 @@ public class HealthRecord {
     protected HealthRecord() {
     }
 
+    /** 档案模块登记健康记录时使用。字段含义与表结构不变。 */
+    public HealthRecord(Long petId, RecordType type, LocalDate occurredOn, String content) {
+        this.petId = petId;
+        this.type = type;
+        this.occurredOn = occurredOn;
+        this.content = content;
+    }
+
     public Long getId() {
         return id;
     }
