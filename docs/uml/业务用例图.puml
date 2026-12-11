@@ -1,0 +1,30 @@
+@startuml 业务用例图
+title 业务用例图
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam packageStyle rectangle
+
+actor "宠物主人" as Owner <<业务主角>>
+
+rectangle "智能宠物健康档案与在线问诊平台" {
+  usecase "建立宠物健康档案" as UC1
+  usecase "维护健康记录" as UC2
+  usecase "发起在线问诊" as UC3
+  usecase "处理问诊工单" as UC4
+  usecase "管理平台账号" as UC5
+
+  actor "问诊客服" as Staff <<业务工人>>
+  actor "系统管理员" as Admin <<业务工人>>
+}
+
+Owner -- UC1
+Owner -- UC2
+Owner -- UC3
+Staff -- UC4
+Admin -- UC5
+
+UC2 ..> UC1 : <<前置>>
+UC3 ..> UC1 : <<前置>>
+
+@enduml

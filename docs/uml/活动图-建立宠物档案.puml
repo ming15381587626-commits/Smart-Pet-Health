@@ -1,0 +1,20 @@
+@startuml 活动图-建立宠物档案
+title 建立宠物档案
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+|宠物主人|
+start
+:填写宠物基本信息\n（名称、物种、品种、性别、出生日期、备注）;
+
+|平台|
+:保存宠物档案;
+
+|宠物主人|
+if (是否登记第一条健康记录?) then (是)
+  :转入登记健康记录;
+else (否)
+endif
+stop
+
+@enduml

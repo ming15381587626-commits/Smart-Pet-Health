@@ -1,0 +1,22 @@
+@startuml 活动图-登记健康记录
+title 登记健康记录
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+|宠物主人|
+start
+:选择已有宠物档案;
+:选择记录类型并填写日期与内容;
+note right
+  类型限于：
+  疫苗接种、驱虫、就诊、体重
+end note
+
+|平台|
+:保存到该宠物档案;
+
+|宠物主人|
+:确认记录已在档案中;
+stop
+
+@enduml

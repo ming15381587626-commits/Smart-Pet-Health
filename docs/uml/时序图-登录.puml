@@ -1,0 +1,24 @@
+@startuml 时序图-登录
+title 时序图：登录
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+actor "使用者" as User
+participant "注册登录界面" as UI
+participant "账号控制" as Ctrl
+participant "账号" as Account
+
+User -> UI : 输入登录名和密码
+UI -> Ctrl : 登录(登录名, 密码)
+Ctrl -> Account : 按登录名查找
+Account --> Ctrl : 返回账号或空
+
+alt 密码正确且账号已启用
+  Ctrl --> UI : 返回角色
+  UI --> User : 打开与角色相符的功能
+else 账号或密码不正确，或账号已停用
+  Ctrl --> UI : 拒绝登录
+  UI --> User : 提示不能进入
+end
+
+@enduml
