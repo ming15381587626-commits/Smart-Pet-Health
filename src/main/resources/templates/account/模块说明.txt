@@ -1,0 +1,2 @@
+账号模块的 Thymeleaf 页面放在本目录，例如 register.html、list.html。
+不要改 templates/login.html 里的登录表单。

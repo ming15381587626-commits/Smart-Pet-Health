@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>主人首页</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <div class="bar">
+            <h1>宠物主人</h1>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">退出登录</button>
+            </form>
+        </div>
+        <p class="note">档案模块在此增加新建档案、查看档案和登记健康记录。</p>
+        <p class="note">问诊模块在此增加发起问诊和查看自己的工单。</p>
+    </section>
+</main>
+</body>
+</html>
