@@ -12,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findAllByOwnerIdOrderByIdDesc(Long ownerId);
 
+    /** 删除账号前确认该主人是否还有问诊工单。 */
+    boolean existsByOwnerId(Long ownerId);
+
     List<Ticket> findAllByOrderByIdDesc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

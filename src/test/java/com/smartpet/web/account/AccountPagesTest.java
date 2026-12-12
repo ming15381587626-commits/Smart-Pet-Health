@@ -2,6 +2,7 @@ package com.smartpet.web.account;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,15 +13,21 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.smartpet.web.LoginController;
 
 import com.smartpet.config.PasswordConfig;
 import com.smartpet.config.SecurityConfig;
 import com.smartpet.domain.Account;
 import com.smartpet.domain.Role;
 import com.smartpet.repository.AccountRepository;
+import com.smartpet.repository.PetRepository;
+import com.smartpet.repository.TicketMessageRepository;
+import com.smartpet.repository.TicketRepository;
 import com.smartpet.security.AccountAuthenticationProvider;
 import com.smartpet.security.CurrentUser;
 import com.smartpet.security.LoginPrincipal;
@@ -44,7 +51,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** 注册页和账号管理页：地址、权限、成功和拒绝都走一遍页面。不连数据库。 */
-@WebMvcTest({RegisterController.class, AccountAdminController.class})
+@WebMvcTest({RegisterController.class, AccountAdminController.class, LoginController.class})
 @Import({SecurityConfig.class, CurrentUser.class, AccountAdminService.class, PasswordConfig.class})
 class AccountPagesTest {
 
@@ -59,6 +66,15 @@ class AccountPagesTest {
 
     @MockitoBean
     private AccountRepository accounts;
+
+    @MockitoBean
+    private PetRepository pets;
+
+    @MockitoBean
+    private TicketRepository tickets;
+
+    @MockitoBean
+    private TicketMessageRepository messages;
 
     @Test
     void 未登录可以打开注册页() throws Exception {
@@ -81,7 +97,8 @@ class AccountPagesTest {
                         .param("password", "pass123")
                         .param("name", "小张")
                         .param("role", "主人"))
-                .andExpect(redirectedUrl("/register"));
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attribute("message", "注册成功，请使用新账号登录"));
 
         Account saved = captureSaved();
         assertEquals("newowner", saved.getUsername());
@@ -102,7 +119,8 @@ class AccountPagesTest {
                         .param("password", "pass123")
                         .param("name", "小李")
                         .param("role", "客服"))
-                .andExpect(redirectedUrl("/register"));
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attribute("message", "注册成功，请使用新账号登录"));
 
         assertEquals(Role.STAFF, captureSaved().getRole());
     }
@@ -157,7 +175,8 @@ class AccountPagesTest {
         when(accounts.findAll(any(Sort.class))).thenReturn(List.of(
                 new Account(ADMIN_ID, "admin", "hash", "管理员甲", Role.ADMIN, true),
                 new Account(OWNER_ID, "owner", "hash", "主人乙", Role.OWNER, true),
-                new Account(3L, "staff", "hash", "客服丙", Role.STAFF, false)));
+                new Account(3L, "staff", "hash", "客服丙", Role.STAFF, false),
+                new Account(5L, "admin2", "hash", "管理员乙", Role.ADMIN, true)));
 
         mvc.perform(get("/accounts").session(session(ADMIN_ID, Role.ADMIN)))
                 .andExpect(status().isOk())
@@ -166,7 +185,11 @@ class AccountPagesTest {
                 .andExpect(content().string(containsString("主人乙")))
                 .andExpect(content().string(containsString("客服丙")))
                 .andExpect(content().string(containsString("停用")))
-                .andExpect(content().string(containsString("启用")));
+                .andExpect(content().string(containsString("启用")))
+                .andExpect(content().string(containsString("/accounts/2/delete")))
+                .andExpect(content().string(containsString("/accounts/5/delete")))
+                .andExpect(content().string(not(containsString("/accounts/1/delete"))))
+                .andExpect(content().string(not(containsString("不在本界面停用"))));
     }
 
     @Test
@@ -241,6 +264,67 @@ class AccountPagesTest {
                 .andExpect(redirectedUrl("/accounts"));
 
         verify(accounts, never()).save(any());
+    }
+
+    @Test
+    void 登录页显示注册成功提示() throws Exception {
+        mvc.perform(get("/login").flashAttr("message", "注册成功，请使用新账号登录"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("注册成功，请使用新账号登录")));
+    }
+
+    @Test
+    void 管理员删除没有关联数据的账号() throws Exception {
+        MockHttpSession admin = session(ADMIN_ID, Role.ADMIN);
+        when(accounts.findById(OWNER_ID)).thenReturn(Optional.of(
+                new Account(OWNER_ID, "owner", "hash", "主人乙", Role.OWNER, true)));
+        when(pets.existsByOwnerId(OWNER_ID)).thenReturn(false);
+        when(tickets.existsByOwnerId(OWNER_ID)).thenReturn(false);
+        when(messages.existsByAuthorId(OWNER_ID)).thenReturn(false);
+        CsrfToken csrf = loadAccountsCsrf(admin);
+
+        mvc.perform(write("/accounts/2/delete", admin, csrf))
+                .andExpect(redirectedUrl("/accounts"));
+
+        verify(accounts).deleteById(OWNER_ID);
+    }
+
+    @Test
+    void 不能删除默认管理员admin() throws Exception {
+        MockHttpSession otherAdmin = session(5L, Role.ADMIN);
+        when(accounts.findById(ADMIN_ID)).thenReturn(Optional.of(
+                new Account(ADMIN_ID, "admin", "hash", "系统管理员", Role.ADMIN, true)));
+        CsrfToken csrf = loadAccountsCsrf(otherAdmin);
+
+        mvc.perform(write("/accounts/1/delete", otherAdmin, csrf))
+                .andExpect(redirectedUrl("/accounts"));
+
+        verify(accounts, never()).deleteById(any());
+    }
+
+    @Test
+    void 管理员不能删除自己的账号() throws Exception {
+        MockHttpSession admin = session(ADMIN_ID, Role.ADMIN);
+        CsrfToken csrf = loadAccountsCsrf(admin);
+
+        mvc.perform(write("/accounts/1/delete", admin, csrf))
+                .andExpect(redirectedUrl("/accounts"));
+
+        verify(accounts, never()).deleteById(any());
+    }
+
+    @Test
+    void 仍有档案的账号不能删除() throws Exception {
+        MockHttpSession admin = session(ADMIN_ID, Role.ADMIN);
+        when(accounts.findById(OWNER_ID)).thenReturn(Optional.of(
+                new Account(OWNER_ID, "owner", "hash", "主人乙", Role.OWNER, true)));
+        when(pets.existsByOwnerId(OWNER_ID)).thenReturn(true);
+        CsrfToken csrf = loadAccountsCsrf(admin);
+
+        mvc.perform(write("/accounts/2/delete", admin, csrf))
+                .andExpect(redirectedUrl("/accounts"));
+
+        verify(accounts, never()).deleteById(any());
     }
 
     private CsrfToken loadRegisterCsrf(MockHttpSession session) throws Exception {

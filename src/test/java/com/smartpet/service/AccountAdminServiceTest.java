@@ -13,6 +13,9 @@ import static org.mockito.Mockito.when;
 import com.smartpet.domain.Account;
 import com.smartpet.domain.Role;
 import com.smartpet.repository.AccountRepository;
+import com.smartpet.repository.PetRepository;
+import com.smartpet.repository.TicketMessageRepository;
+import com.smartpet.repository.TicketRepository;
 import com.smartpet.security.CurrentAccount;
 import com.smartpet.security.CurrentUser;
 import java.util.List;
@@ -27,7 +30,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** 账号控制：注册、查看账号、启用或停用、建立管理员。全部使用替身，不连数据库。 */
+/** 账号控制：注册、查看账号、启用或停用、删除、建立管理员。全部使用替身，不连数据库。 */
 @ExtendWith(MockitoExtension.class)
 class AccountAdminServiceTest {
 
@@ -37,6 +40,15 @@ class AccountAdminServiceTest {
     private AccountRepository accountRepository;
 
     @Mock
+    private PetRepository petRepository;
+
+    @Mock
+    private TicketRepository ticketRepository;
+
+    @Mock
+    private TicketMessageRepository ticketMessageRepository;
+
+    @Mock
     private CurrentUser currentUser;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
@@ -44,7 +56,8 @@ class AccountAdminServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AccountAdminService(accountRepository, passwordEncoder, currentUser);
+        service = new AccountAdminService(accountRepository, petRepository, ticketRepository,
+                ticketMessageRepository, passwordEncoder, currentUser);
     }
 
     @Test
@@ -242,6 +255,80 @@ class AccountAdminServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service.createAdmin("newadmin", "pass123", "管理员丁"));
         verify(accountRepository, never()).save(any());
+    }
+
+    @Test
+    void 删除没有关联数据的账号() {
+        adminLoggedIn();
+        when(accountRepository.findById(2L)).thenReturn(Optional.of(
+                new Account(2L, "owner", "hash", "主人乙", Role.OWNER, true)));
+
+        service.deleteAccount(2L);
+
+        verify(accountRepository).deleteById(2L);
+    }
+
+    @Test
+    void 可以删除其他管理员() {
+        adminLoggedIn();
+        when(accountRepository.findById(5L)).thenReturn(Optional.of(
+                new Account(5L, "admin2", "hash", "管理员乙", Role.ADMIN, true)));
+
+        service.deleteAccount(5L);
+
+        verify(accountRepository).deleteById(5L);
+    }
+
+    @Test
+    void 不能删除默认管理员() {
+        when(currentUser.find()).thenReturn(Optional.of(new CurrentAccount(5L, Role.ADMIN)));
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(
+                new Account(1L, "admin", "hash", "系统管理员", Role.ADMIN, true)));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.deleteAccount(1L));
+        assertTrue(error.getMessage().contains("默认管理员"));
+        verify(accountRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void 不能删除自己当前账号() {
+        adminLoggedIn();
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.deleteAccount(ADMIN_ID));
+        assertTrue(error.getMessage().contains("当前"));
+        verify(accountRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void 仍有档案或问诊记录时不删除() {
+        adminLoggedIn();
+        when(accountRepository.findById(2L)).thenReturn(Optional.of(
+                new Account(2L, "owner", "hash", "主人乙", Role.OWNER, true)));
+        when(petRepository.existsByOwnerId(2L)).thenReturn(true);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.deleteAccount(2L));
+        assertTrue(error.getMessage().contains("不能删除"));
+        verify(accountRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void 账号不存在时不能删除() {
+        adminLoggedIn();
+        when(accountRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> service.deleteAccount(99L));
+        verify(accountRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void 非管理员不能删除账号() {
+        when(currentUser.find()).thenReturn(Optional.of(new CurrentAccount(2L, Role.OWNER)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.deleteAccount(3L));
+        verify(accountRepository, never()).deleteById(any());
     }
 
     private void adminLoggedIn() {

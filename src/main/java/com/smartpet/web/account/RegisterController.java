@@ -38,11 +38,12 @@ public class RegisterController {
             accountAdminService.register(form.getUsername(), form.getPassword(),
                     form.getName(), parseRole(form.getRole()));
             ra.addFlashAttribute("message", "注册成功，请使用新账号登录");
+            return "redirect:/login";
         } catch (IllegalArgumentException e) {
             ra.addFlashAttribute("form", form);
             ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/register";
         }
-        return "redirect:/register";
     }
 
     private static Role parseRole(String label) {

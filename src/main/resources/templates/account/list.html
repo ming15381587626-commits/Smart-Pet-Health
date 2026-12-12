@@ -11,6 +11,7 @@
         th, td { border: 1px solid #e7e0d6; padding: 0.45rem 0.55rem; text-align: left; }
         th { background: #f6f3ee; }
         td form { display: inline; margin: 0; }
+        td form + form { margin-left: 0.35rem; }
         td button { margin: 0; padding: 0.3rem 0.7rem; font-size: 0.85rem; }
         td button.stop { background: #b91c1c; }
         td button.stop:hover { background: #991b1b; }
@@ -24,7 +25,7 @@
         <div class="bar">
             <div>
                 <h1>账号管理</h1>
-                <p class="lead">查看主人、客服和管理员账号，启用或停用主人与客服，建立新的管理员。</p>
+                <p class="lead">查看主人、客服和管理员账号，启用或停用主人与客服，删除其他账号，建立新的管理员。</p>
             </div>
             <form th:action="@{/logout}" method="post">
                 <button type="submit">退出登录</button>
@@ -59,7 +60,11 @@
                           th:action="@{/accounts/{id}/enable(id=${account.id})}" method="post">
                         <button type="submit">启用</button>
                     </form>
-                    <span class="hint" th:if="${account.role.name() == 'ADMIN'}">管理员账号不在本界面停用</span>
+                    <form th:if="${account.id != currentId and account.username != 'admin'}"
+                          th:action="@{/accounts/{id}/delete(id=${account.id})}" method="post"
+                          onsubmit="return confirm('确定删除这个账号？已有档案或问诊记录的账号不能删除。');">
+                        <button type="submit" class="stop">删除</button>
+                    </form>
                 </td>
             </tr>
             </tbody>

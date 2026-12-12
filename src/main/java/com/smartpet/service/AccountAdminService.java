@@ -3,6 +3,9 @@ package com.smartpet.service;
 import com.smartpet.domain.Account;
 import com.smartpet.domain.Role;
 import com.smartpet.repository.AccountRepository;
+import com.smartpet.repository.PetRepository;
+import com.smartpet.repository.TicketMessageRepository;
+import com.smartpet.repository.TicketRepository;
 import com.smartpet.security.CurrentAccount;
 import com.smartpet.security.CurrentUser;
 import java.util.List;
@@ -11,7 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
- * 账号控制：注册、查看账号、启用或停用、建立管理员。
+ * 账号控制：注册、查看账号、启用或停用、删除账号、建立管理员。
  * 密码统一用 BCrypt 加密后保存；登录核对仍由 AccountService 负责，本类不修改它。
  * 查看、启用或停用、建立管理员都要求当前登录身份是管理员，操作者编号取自 CurrentUser.find()。
  */
@@ -19,13 +22,22 @@ import org.springframework.stereotype.Service;
 public class AccountAdminService {
 
     private final AccountRepository accountRepository;
+    private final PetRepository petRepository;
+    private final TicketRepository ticketRepository;
+    private final TicketMessageRepository ticketMessageRepository;
     private final PasswordEncoder passwordEncoder;
     private final CurrentUser currentUser;
 
     public AccountAdminService(AccountRepository accountRepository,
+                               PetRepository petRepository,
+                               TicketRepository ticketRepository,
+                               TicketMessageRepository ticketMessageRepository,
                                PasswordEncoder passwordEncoder,
                                CurrentUser currentUser) {
         this.accountRepository = accountRepository;
+        this.petRepository = petRepository;
+        this.ticketRepository = ticketRepository;
+        this.ticketMessageRepository = ticketMessageRepository;
         this.passwordEncoder = passwordEncoder;
         this.currentUser = currentUser;
     }
@@ -95,6 +107,31 @@ public class AccountAdminService {
         }
         accountRepository.save(new Account(null, login, passwordEncoder.encode(rawPassword),
                 name == null ? "" : name.trim(), Role.ADMIN, true));
+    }
+
+    /**
+     * 删除账号。不能删除当前正在使用的账号，也不能删除预置管理员 admin。
+     * 名下还有宠物档案、问诊工单或工单消息时拒绝，这些记录保持原样。
+     */
+    public void deleteAccount(Long accountId) {
+        CurrentAccount admin = requireAdmin();
+        if (accountId == null) {
+            throw new IllegalArgumentException("未选定账号");
+        }
+        if (accountId.equals(admin.id())) {
+            throw new IllegalArgumentException("不能删除当前正在使用的账号");
+        }
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("账号不存在"));
+        if ("admin".equals(account.getUsername())) {
+            throw new IllegalArgumentException("不能删除默认管理员");
+        }
+        if (petRepository.existsByOwnerId(accountId)
+                || ticketRepository.existsByOwnerId(accountId)
+                || ticketMessageRepository.existsByAuthorId(accountId)) {
+            throw new IllegalArgumentException("该账号还有宠物档案或问诊记录，不能删除");
+        }
+        accountRepository.deleteById(accountId);
     }
 
     /** 当前身份必须是管理员；未登录或角色不符时拒绝。 */

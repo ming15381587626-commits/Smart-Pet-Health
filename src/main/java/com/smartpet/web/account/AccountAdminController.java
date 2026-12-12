@@ -1,5 +1,6 @@
 package com.smartpet.web.account;
 
+import com.smartpet.security.CurrentUser;
 import com.smartpet.service.AccountAdminService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,24 +12,27 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * 账号管理界面：查看账号、启用或停用主人与客服、建立管理员，路径使用 /accounts。
+ * 账号管理界面：查看账号、启用或停用主人与客服、删除账号、建立管理员，路径使用 /accounts。
  * SecurityConfig 已限制 /accounts/** 只有 ADMIN 可访问，服务层再核对一次身份。
- * 本界面不修改档案和工单，只改账号的启用状态或新增管理员。
+ * 本界面不修改档案和工单。可以改启用状态、删除没有关联记录的账号，或新增管理员。
  */
 @Controller
 @RequestMapping("/accounts")
 public class AccountAdminController {
 
     private final AccountAdminService accountAdminService;
+    private final CurrentUser currentUser;
 
-    public AccountAdminController(AccountAdminService accountAdminService) {
+    public AccountAdminController(AccountAdminService accountAdminService, CurrentUser currentUser) {
         this.accountAdminService = accountAdminService;
+        this.currentUser = currentUser;
     }
 
     /** GET /accounts 账号列表。 */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("accounts", accountAdminService.listAccounts());
+        model.addAttribute("currentId", currentUser.find().map(account -> account.id()).orElse(null));
         return "account/list";
     }
 
@@ -53,6 +57,18 @@ public class AccountAdminController {
         try {
             accountAdminService.createAdmin(username, password, name);
             ra.addFlashAttribute("message", "管理员账号已建立");
+        } catch (IllegalArgumentException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/accounts";
+    }
+
+    /** POST /accounts/{id}/delete 删除账号。不能删除当前账号，有档案或问诊记录时拒绝。 */
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            accountAdminService.deleteAccount(id);
+            ra.addFlashAttribute("message", "账号已删除");
         } catch (IllegalArgumentException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }

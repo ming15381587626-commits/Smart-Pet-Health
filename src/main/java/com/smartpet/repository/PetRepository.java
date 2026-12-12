@@ -9,4 +9,7 @@ public interface PetRepository extends JpaRepository<Pet, Long> {
 
     /** 查看我的档案：按主人编号列出。 */
     List<Pet> findByOwnerIdOrderByIdAsc(Long ownerId);
+
+    /** 删除账号前确认该主人名下是否还有档案。 */
+    boolean existsByOwnerId(Long ownerId);
 }

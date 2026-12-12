@@ -11,6 +11,7 @@
     <section class="card">
         <h1>智能宠物健康档案与在线问诊</h1>
         <p class="lead">使用已有账号登录。主人、客服和管理员会进入各自的首页。</p>
+        <p class="ok" th:if="${message}" th:text="${message}"></p>
         <p class="error" th:if="${param.error != null and param.error[0] == 'disabled'}">账号已停用</p>
         <p class="error" th:if="${param.error != null and param.error[0] == 'bad'}">账号或密码不正确</p>
         <p class="ok" th:if="${param.logout != null}">已退出登录</p>
