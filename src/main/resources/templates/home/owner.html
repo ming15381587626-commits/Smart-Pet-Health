@@ -15,8 +15,10 @@
                 <button type="submit">退出登录</button>
             </form>
         </div>
-        <p class="note">档案模块在此增加新建档案、查看档案和登记健康记录。</p>
-        <p class="note">问诊模块在此增加发起问诊和查看自己的工单。</p>
+        <div class="actions">
+            <a class="button" th:href="@{/pets}">宠物档案</a>
+            <a class="button" th:href="@{/tickets}">问诊与工单</a>
+        </div>
     </section>
 </main>
 </body>

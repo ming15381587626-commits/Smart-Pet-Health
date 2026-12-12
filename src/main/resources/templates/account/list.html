@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>账号管理</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        .page { max-width: 48rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; }
+        th, td { border: 1px solid #e7e0d6; padding: 0.45rem 0.55rem; text-align: left; }
+        th { background: #f6f3ee; }
+        td form { display: inline; margin: 0; }
+        td form + form { margin-left: 0.35rem; }
+        td button { margin: 0; padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+        td button.stop { background: #b91c1c; }
+        td button.stop:hover { background: #991b1b; }
+        h2 { margin: 1.6rem 0 0.4rem; font-size: 1.1rem; }
+        form.new-admin { margin-top: 0.8rem; max-width: 24rem; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <div class="bar">
+            <div>
+                <h1>账号管理</h1>
+                <p class="lead">查看主人、客服和管理员账号，启用或停用主人与客服，删除其他账号，建立新的管理员。</p>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">退出登录</button>
+            </form>
+        </div>
+
+        <p class="ok" th:if="${message}" th:text="${message}"></p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <table th:if="${accounts != null and !accounts.isEmpty()}">
+            <thead>
+            <tr>
+                <th>登录名</th>
+                <th>姓名</th>
+                <th>角色</th>
+                <th>是否启用</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="account : ${accounts}">
+                <td th:text="${account.username}"></td>
+                <td th:text="${account.name}"></td>
+                <td th:text="${account.role.label()}"></td>
+                <td th:text="${account.enabled ? '是' : '否'}"></td>
+                <td>
+                    <form th:if="${account.role.name() != 'ADMIN' and account.enabled}"
+                          th:action="@{/accounts/{id}/disable(id=${account.id})}" method="post">
+                        <button type="submit" class="stop">停用</button>
+                    </form>
+                    <form th:if="${account.role.name() != 'ADMIN' and !account.enabled}"
+                          th:action="@{/accounts/{id}/enable(id=${account.id})}" method="post">
+                        <button type="submit">启用</button>
+                    </form>
+                    <form th:if="${account.id != currentId and account.username != 'admin'}"
+                          th:action="@{/accounts/{id}/delete(id=${account.id})}" method="post"
+                          onsubmit="return confirm('确定删除这个账号？已有档案或问诊记录的账号不能删除。');">
+                        <button type="submit" class="stop">删除</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="note" th:if="${accounts == null or accounts.isEmpty()}">还没有账号。</p>
+
+        <h2>建立管理员</h2>
+        <p class="hint">新管理员建立后即可用自己的登录名和密码登录。登录名不能与已有账号重复。</p>
+        <form class="new-admin" th:action="@{/accounts/admins}" method="post">
+            <label>登录名
+                <input name="username" required>
+            </label>
+            <label>姓名
+                <input name="name" required>
+            </label>
+            <label>密码
+                <input name="password" type="password" autocomplete="new-password" required>
+            </label>
+            <button type="submit">建立管理员</button>
+        </form>
+
+        <div class="actions">
+            <a class="button" th:href="@{/home/admin}">返回主页</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

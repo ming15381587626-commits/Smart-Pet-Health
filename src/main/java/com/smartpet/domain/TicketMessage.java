@@ -36,6 +36,14 @@ public class TicketMessage {
     protected TicketMessage() {
     }
 
+    public TicketMessage(Long ticketId, Long authorId, MessageKind kind, String content, LocalDateTime createdAt) {
+        this.ticketId = ticketId;
+        this.authorId = authorId;
+        this.kind = kind;
+        this.content = content;
+        this.createdAt = createdAt;
+    }
+
     public Long getId() {
         return id;
     }

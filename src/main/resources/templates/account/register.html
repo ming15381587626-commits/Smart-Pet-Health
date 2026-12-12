@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>注册</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        select {
+            display: block; width: 100%; box-sizing: border-box;
+            margin-top: 0.3rem; padding: 0.5rem 0.6rem;
+            border: 1px solid #d6d3d1; border-radius: 8px; font: inherit;
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>注册账号</h1>
+        <p class="lead">宠物主人和问诊客服可以自行注册。管理员账号由已有管理员在「账号管理」中建立。</p>
+
+        <p class="ok" th:if="${message}" th:text="${message}"></p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <form th:action="@{/register}" method="post">
+            <label>登录名
+                <input name="username" autocomplete="username" required
+                       th:value="${form != null ? form.username : ''}">
+            </label>
+            <label>密码
+                <input name="password" type="password" autocomplete="new-password" required>
+            </label>
+            <label>姓名
+                <input name="name" th:value="${form != null ? form.name : ''}" required>
+            </label>
+            <label>角色
+                <select name="role">
+                    <option value="主人"
+                            th:selected="${form == null or form.role == null or form.role == '主人'}">宠物主人</option>
+                    <option value="客服" th:selected="${form != null and form.role == '客服'}">问诊客服</option>
+                </select>
+            </label>
+            <button type="submit">注册</button>
+        </form>
+
+        <div class="actions">
+            <a class="button" th:href="@{/login}">返回登录</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

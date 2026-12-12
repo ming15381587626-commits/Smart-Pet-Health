@@ -32,6 +32,23 @@ public class Ticket {
     protected Ticket() {
     }
 
+    public Ticket(Long petId, Long ownerId, String symptom) {
+        this.petId = petId;
+        this.ownerId = ownerId;
+        this.symptom = symptom;
+        this.status = TicketStatus.PENDING;
+    }
+
+    public void recordReply() {
+        if (status == TicketStatus.PENDING) {
+            status = TicketStatus.IN_PROGRESS;
+        }
+    }
+
+    public void close() {
+        status = TicketStatus.CLOSED;
+    }
+
     public Long getId() {
         return id;
     }

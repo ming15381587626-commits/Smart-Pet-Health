@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>新建宠物档案</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        select, textarea {
+            display: block; width: 100%; box-sizing: border-box;
+            margin-top: 0.3rem; padding: 0.5rem 0.6rem;
+            border: 1px solid #d6d3d1; border-radius: 8px; font: inherit;
+        }
+        textarea { min-height: 4rem; resize: vertical; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>新建宠物档案</h1>
+        <p class="lead">名称必填，其余可留空。保存后可继续登记第一条健康记录。</p>
+
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <form method="post" th:action="@{/pets}" th:object="${form}">
+            <label>宠物名称
+                <input type="text" th:field="*{name}" placeholder="例如：旺财" required>
+            </label>
+            <label>物种
+                <select th:field="*{species}">
+                    <option value="">不限</option>
+                    <option value="猫">猫</option>
+                    <option value="狗">狗</option>
+                    <option value="其他">其他</option>
+                </select>
+            </label>
+            <label>品种
+                <input type="text" th:field="*{breed}" placeholder="例如：柯基">
+            </label>
+            <label>性别
+                <select th:field="*{sex}">
+                    <option value="">不限</option>
+                    <option value="公">公</option>
+                    <option value="母">母</option>
+                </select>
+            </label>
+            <label>出生日期
+                <input type="date" th:field="*{birthday}">
+            </label>
+            <label>备注
+                <textarea th:field="*{note}" placeholder="选填"></textarea>
+            </label>
+            <button type="submit">保存档案</button>
+        </form>
+
+        <div class="actions">
+            <a class="button" th:href="@{/pets}">返回我的档案</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
